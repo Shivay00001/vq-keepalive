@@ -1,0 +1,29 @@
+name: vq-keepalive
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping health URLs
+        run: |
+          for u in \
+            https://autodm.visionquantech.com/health \
+            https://8791-agrhkyb7gxguftr7v7x7dm6rl4.instabox.tech/health \
+            https://n8n.visionquantech.com/healthz \
+            https://core.visionquantech.com/healthz \
+            https://media.visionquantech.com/health \
+            https://pdf.visionquantech.com/health \
+            https://video.visionquantech.com/health \
+            https://vision.visionquantech.com/health \
+            https://tts.visionquantech.com/health \
+            https://outreach.visionquantech.com/api/health \
+            https://openclaw.visionquantech.com/ ; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 -A "vq-keepalive-gha/1.0" "$u" || echo 000)
+            echo "$code $u"
+          done
